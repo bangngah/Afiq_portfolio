@@ -1,0 +1,24 @@
+services:
+  portfolio:
+    build: .
+    ports:
+      - '8088:5000'
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/afiq_portfolio
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - portfolio_data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  portfolio_data:
